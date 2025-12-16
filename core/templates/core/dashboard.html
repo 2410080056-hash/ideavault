@@ -1,0 +1,133 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IdeaVault</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1 class="main-title">IdeaVault 🚀</h1>
+        
+        <div class="dashboard-grid">
+            <!-- Ideas Section -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">💡 Ideas</span>
+                    <span class="badge">{{ ideas.count }}</span>
+                </div>
+                <ul class="item-list">
+                    {% for idea in ideas %}
+                    <li class="item">
+                        <div class="item-title">{{ idea.title }}</div>
+                        <div class="item-desc">{{ idea.description }}</div>
+                        <div class="item-meta">{{ idea.created_at|date:"M d, Y" }}</div>
+                    </li>
+                    {% empty %}
+                        <li class="item" style="text-align: center; color: var(--text-secondary);">No ideas yet.</li>
+                    {% endfor %}
+                </ul>
+                <form method="post" class="add-form">
+                    {% csrf_token %}
+                    <div class="form-group">{{ idea_form.title }}</div>
+                    <div class="form-group">{{ idea_form.description }}</div>
+                    <button type="submit" name="add_idea" class="btn">Add Idea</button>
+                </form>
+            </div>
+
+            <!-- Events/Opportunities Section -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">📅 Events</span>
+                    <span class="badge">{{ events.count }}</span>
+                </div>
+                <ul class="item-list">
+                    {% for event in events %}
+                    <li class="item">
+                        <div class="item-title">
+                            {{ event.title }}
+                            <span class="badge {% if event.type == 'event' %}badge-event{% else %}badge-opportunity{% endif %}" style="float: right; font-size: 0.6em;">
+                                {{ event.get_type_display }}
+                            </span>
+                        </div>
+                        <div class="item-desc">{{ event.description }}</div>
+                        <div class="item-meta">
+                            <span>{{ event.date|date:"M d, H:i" }}</span>
+                        </div>
+                    </li>
+                    {% empty %}
+                        <li class="item" style="text-align: center; color: var(--text-secondary);">No upcoming events.</li>
+                    {% endfor %}
+                </ul>
+                <form method="post" class="add-form">
+                    {% csrf_token %}
+                    <div class="form-group">{{ event_form.title }}</div>
+                    <div class="form-group">{{ event_form.description }}</div>
+                    <div class="form-group" style="display: flex; gap: 10px;">
+                        <div style="flex: 2">{{ event_form.date }}</div>
+                        <div style="flex: 1">{{ event_form.type }}</div>
+                    </div>
+                    <button type="submit" name="add_event" class="btn">Add Event</button>
+                </form>
+            </div>
+
+            <!-- Deadlines Section -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">⏰ Deadlines</span>
+                    <span class="badge badge-urgent">{{ deadlines.count }}</span>
+                </div>
+                <ul class="item-list">
+                    {% for deadline in deadlines %}
+                    <li class="item">
+                        <div class="item-title">{{ deadline.title }}</div>
+                        <div class="item-meta" style="color: #f85149;">
+                            Due: {{ deadline.due_date|date:"D, M d, H:i" }}
+                        </div>
+                    </li>
+                    {% empty %}
+                        <li class="item" style="text-align: center; color: var(--text-secondary);">No pending deadlines.</li>
+                    {% endfor %}
+                </ul>
+                <form method="post" class="add-form">
+                    {% csrf_token %}
+                    <div class="form-group">{{ deadline_form.title }}</div>
+                    <div class="form-group">{{ deadline_form.due_date }}</div>
+                    <button type="submit" name="add_deadline" class="btn">Add Deadline</button>
+                </form>
+            </div>
+
+            <!-- Notes Section -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">📝 Notes</span>
+                    <span class="badge">{{ notes.count }}</span>
+                </div>
+                <ul class="item-list">
+                    {% for note in notes %}
+                    <li class="item">
+                        <div class="item-desc" style="font-size: 1em;">{{ note.content }}</div>
+                        {% if note.is_to_follow %}
+                            <div class="item-meta"><span class="badge badge-note">To Follow</span></div>
+                        {% endif %}
+                    </li>
+                    {% empty %}
+                        <li class="item" style="text-align: center; color: var(--text-secondary);">No notes.</li>
+                    {% endfor %}
+                </ul>
+                <form method="post" class="add-form">
+                    {% csrf_token %}
+                    <div class="form-group">{{ note_form.content }}</div>
+                    <div class="form-group" style="display: flex; align-items: center; gap: 10px; color: var(--text-secondary);">
+                        {{ note_form.is_to_follow }} <label>Mark as To-Follow</label>
+                    </div>
+                    <button type="submit" name="add_note" class="btn">Add Note</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
